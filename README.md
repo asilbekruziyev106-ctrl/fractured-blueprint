@@ -82,6 +82,6 @@ npx remotion render src/index.ts Scene10 out/scene10_1080p60.mp4 --codec h264 --
 HTML animatsiyani o'zgartirsangiz, Remotion fayllarini qayta yarating:
 
 ```powershell
-node extract_scene.mjs ..\animations\scene-10.html src
+node extract_scene.mjs ..\animations\scene-10.html src scene10
 node extract_s1517.mjs ..\animations\scenes-15-17.html src
 ```
