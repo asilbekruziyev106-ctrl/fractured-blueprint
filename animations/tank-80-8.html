@@ -1,0 +1,499 @@
+<title>ITC Deer Park Tank 80-8</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: one locked 16:9 stage (world SVG + effects canvas + HUD SVG), control bar beneath; clean mode letterboxes the stage alone. */
+:root{
+  --bg:#07111E; --navy:#0B192C; --ink:#F1F5F9; --steel:#38BDF8; --amber:#F59E0B; --red:#EF4444;
+  --mute:#94A3B8; --page:#040A12; --line:rgba(56,189,248,.22);
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --disp:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--page);color:var(--ink)}
+body{font-family:var(--mono)}
+.app{max-width:1600px;margin:0 auto;padding-block:18px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.top b{color:var(--steel);font-weight:500}
+.stage{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;background:var(--bg);overflow:hidden;border:1px solid var(--line);border-radius:6px}
+.stage>svg,.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud text.m,#world text.m{font-family:var(--mono)}
+#hud text.d{font-family:var(--disp)}
+#cam .ns{vector-effect:non-scaling-stroke}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;background:var(--navy);border:1px solid var(--line);border-radius:6px}
+.controls .grp{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid rgba(241,245,249,.18);border-radius:4px;padding:9px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+button svg{width:14px;height:14px;flex:none}
+button:hover{border-color:var(--steel);color:var(--steel)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--steel);outline-offset:2px}
+button.on{background:rgba(56,189,248,.14);border-color:var(--steel);color:var(--steel)}
+#play{min-width:104px;justify-content:center;background:var(--steel);color:#04111F;border-color:var(--steel);font-weight:600}
+#play:hover{background:#7DD3FC;color:#04111F}
+.scrub{flex:1 1 220px;display:flex;align-items:center;gap:10px;min-width:0}
+.scrub input{flex:1;min-width:0;accent-color:var(--steel)}
+.time{font-variant-numeric:tabular-nums;font-size:12px;color:var(--mute);white-space:nowrap}
+.note{font-size:11.5px;line-height:1.7;color:var(--mute);max-width:110ch}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid rgba(241,245,249,.22);border-bottom-width:2px;border-radius:3px;padding:0 5px;color:var(--ink)}
+body.clean .chrome{display:none!important}
+body.clean .stage-wrap{position:fixed;inset:0;z-index:20;background:#000;display:flex;align-items:center;justify-content:center}
+body.clean .stage{width:min(100vw,calc(100vh * 16 / 9));border:0;border-radius:0}
+@media (max-width:560px){button{padding:8px 9px}.top{font-size:11px}}
+</style>
+
+<div class="app">
+  <div class="top chrome"><span><b>Fractured Blueprint</b> · ITC Deer Park · Tank 80-8</span><span>16:9 · 30 s · illustrative reconstruction</span></div>
+
+  <div class="stage-wrap" id="stageWrap">
+    <div class="stage" id="stage">
+      <svg id="world" viewBox="0 0 1920 1080" aria-hidden="true">
+        <defs>
+          <pattern id="gMin" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#38BDF8" stroke-opacity=".07" stroke-width="1"/></pattern>
+          <pattern id="gMaj" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M200 0H0V200" fill="none" stroke="#38BDF8" stroke-opacity=".15" stroke-width="1.2"/></pattern>
+          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#F1F5F9" stroke-opacity=".55" stroke-width="1.2"/></pattern>
+          <pattern id="earth" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24L12 12" stroke="#F1F5F9" stroke-opacity=".12" stroke-width="1"/></pattern>
+          <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38BDF8" stop-opacity=".32"/><stop offset="1" stop-color="#38BDF8" stop-opacity=".08"/></linearGradient>
+          <filter id="glowR" x="-100%" y="-20%" width="300%" height="140%"><feGaussianBlur stdDeviation="1" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g id="cam">
+          <rect x="-3000" y="-2500" width="8000" height="6000" fill="#07111E"/>
+          <rect x="-3000" y="-2500" width="8000" height="6000" fill="url(#gMin)"/>
+          <rect x="-3000" y="-2500" width="8000" height="6000" fill="url(#gMaj)"/>
+          <rect x="-3000" y="800" width="8000" height="1700" fill="#050D17"/>
+          <rect x="-3000" y="800" width="8000" height="1700" fill="url(#earth)"/>
+          <line x1="-3000" y1="800" x2="5000" y2="800" stroke="#F1F5F9" stroke-opacity=".55" stroke-width="2" class="ns"/>
+
+          <!-- dike walls -->
+          <g fill="url(#hatch)" stroke="#F1F5F9" stroke-opacity=".6" stroke-width="1.2">
+            <rect class="ns" x="-725" y="770" width="10" height="30"/><rect class="ns" x="-205" y="770" width="10" height="30"/>
+            <rect class="ns" x="275" y="770" width="10" height="30"/><rect class="ns" x="1335" y="770" width="10" height="30"/>
+            <rect class="ns" x="1495" y="770" width="10" height="30"/><rect class="ns" x="2415" y="770" width="10" height="30"/>
+          </g>
+          <ellipse id="pool" cx="455" cy="800" rx="0" ry="0" fill="#F59E0B" fill-opacity=".3"/>
+
+          <!-- adjacent tanks -->
+          <g>
+            <rect x="-650" y="800" width="360" height="10" fill="url(#hatch)" stroke="#F1F5F9" stroke-opacity=".6" class="ns"/>
+            <rect x="-630" y="430" width="320" height="370" fill="url(#liq)" opacity=".55"/>
+            <rect id="nb0" x="-640" y="280" width="340" height="520" fill="none" stroke="#F1F5F9" stroke-width="2" class="ns"/>
+            <path d="M-644 282L-470 246L-296 282Z" fill="#0B192C" stroke="#F1F5F9" stroke-width="1.5" class="ns"/>
+            <text class="m" x="-470" y="345" text-anchor="middle" font-size="18" fill="#94A3B8" letter-spacing="4">ADJ. TANK</text>
+
+            <rect x="1550" y="800" width="340" height="10" fill="url(#hatch)" stroke="#F1F5F9" stroke-opacity=".6" class="ns"/>
+            <rect x="1570" y="470" width="300" height="330" fill="url(#liq)" opacity=".55"/>
+            <rect id="nb1" x="1560" y="300" width="320" height="500" fill="none" stroke="#F1F5F9" stroke-width="2" class="ns"/>
+            <path d="M1556 302L1720 268L1884 302Z" fill="#0B192C" stroke="#F1F5F9" stroke-width="1.5" class="ns"/>
+            <text class="m" x="1720" y="365" text-anchor="middle" font-size="18" fill="#94A3B8" letter-spacing="4">ADJ. TANK</text>
+
+            <rect x="1970" y="800" width="380" height="10" fill="url(#hatch)" stroke="#F1F5F9" stroke-opacity=".6" class="ns"/>
+            <rect x="1990" y="400" width="340" height="400" fill="url(#liq)" opacity=".55"/>
+            <rect id="nb2" x="1980" y="250" width="360" height="550" fill="none" stroke="#F1F5F9" stroke-width="2" class="ns"/>
+            <path d="M1976 252L2160 214L2344 252Z" fill="#0B192C" stroke="#F1F5F9" stroke-width="1.5" class="ns"/>
+            <text class="m" x="2160" y="315" text-anchor="middle" font-size="18" fill="#94A3B8" letter-spacing="4">ADJ. TANK</text>
+          </g>
+
+          <!-- radiant heat arcs -->
+          <g id="heat" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 14" opacity="0">
+            <path class="ns" d="M1231.2 450A140 140 0 0 1 1231.2 590"/>
+            <path class="ns" d="M1335.2 390A260 260 0 0 1 1335.2 650"/>
+            <path class="ns" d="M1439.1 330A380 380 0 0 1 1439.1 710"/>
+            <path class="ns" d="M568.8 450A140 140 0 0 0 568.8 590"/>
+            <path class="ns" d="M464.8 390A260 260 0 0 0 464.8 650"/>
+            <path class="ns" d="M360.9 330A380 380 0 0 0 360.9 710"/>
+          </g>
+
+          <!-- TANK 80-8 cutaway -->
+          <g id="tank8">
+            <rect x="690" y="800" width="420" height="10" fill="url(#hatch)" stroke="#F1F5F9" stroke-opacity=".7" class="ns"/>
+            <rect id="liq8" x="710" y="333" width="380" height="467" fill="url(#liq)"/>
+            <line id="liqTop" x1="710" y1="333" x2="1090" y2="333" stroke="#38BDF8" stroke-width="2" class="ns"/>
+            <path d="M710 301H1090M710 372H1090M710 443H1090M710 514H1090M710 586H1090M710 657H1090M710 728H1090" stroke="#F1F5F9" stroke-opacity=".1" stroke-dasharray="6 8" class="ns"/>
+            <text class="m" x="900" y="560" text-anchor="middle" font-size="24" fill="#38BDF8" fill-opacity=".75" letter-spacing="10">NAPHTHA</text>
+            <rect x="700" y="230" width="10" height="570" fill="url(#hatch)" stroke="#F1F5F9" stroke-width="2" class="ns"/>
+            <rect x="1090" y="230" width="10" height="570" fill="url(#hatch)" stroke="#F1F5F9" stroke-width="2" class="ns"/>
+            <path d="M694 232L900 188L1106 232Z" fill="#0B192C" stroke="#F1F5F9" stroke-width="2" class="ns"/>
+            <text class="m" x="900" y="225" text-anchor="middle" font-size="14" fill="#F1F5F9" letter-spacing="3">TK 80-8</text>
+            <rect x="694" y="751" width="6" height="22" fill="#F1F5F9"/>
+            <rect x="694" y="599" width="6" height="22" fill="#F1F5F9"/>
+            <g stroke="#94A3B8" stroke-width="1.2" fill="#94A3B8">
+              <path class="ns" d="M1135 230V800M1125 230H1145M1125 800H1145" fill="none"/>
+              <path d="M1135 231l-5 13h10zM1135 799l-5-13h10z" stroke="none"/>
+            </g>
+            <text class="m" x="1160" y="515" transform="rotate(-90 1160 515)" text-anchor="middle" font-size="15" fill="#94A3B8" letter-spacing="3">48'-0" SHELL</text>
+          </g>
+
+          <!-- circulation piping -->
+          <g fill="none" stroke-linejoin="miter">
+            <path d="M700 762H508" stroke="#F1F5F9" stroke-opacity=".75" stroke-width="18"/>
+            <path d="M470 716V610H700" stroke="#F1F5F9" stroke-opacity=".75" stroke-width="18"/>
+            <path d="M701 762H507" stroke="#0B192C" stroke-width="13"/>
+            <path d="M470 717V610H701" stroke="#0B192C" stroke-width="13"/>
+          </g>
+          <g fill="#0B192C" stroke="#F1F5F9" stroke-width="1.5">
+            <path class="ns" d="M598 750L610 762L598 774ZM622 750L610 762L622 774Z"/>
+            <path class="ns" d="M610 750V734M601 734H619" fill="none"/>
+            <path class="ns" d="M573 598L585 610L573 622ZM597 598L585 610L597 622Z"/>
+            <path class="ns" d="M585 598V582M576 582H594" fill="none"/>
+          </g>
+
+          <!-- circulation pump + seal (vibrates) -->
+          <g id="pumpG">
+            <rect x="318" y="792" width="232" height="8" fill="#0B192C" stroke="#F1F5F9" stroke-width="1.5" class="ns"/>
+            <rect x="326" y="738" width="72" height="54" rx="5" fill="#0B192C" stroke="#F1F5F9" stroke-width="1.8" class="ns"/>
+            <path d="M336 745V785M346 745V785M356 745V785M366 745V785M376 745V785M386 745V785" stroke="#F1F5F9" stroke-opacity=".28" class="ns"/>
+            <rect x="398" y="758" width="44" height="8" fill="#475569" stroke="#F1F5F9" stroke-width="1" class="ns"/>
+            <rect x="402" y="751" width="12" height="22" rx="2" fill="#0B192C" stroke="#F1F5F9" stroke-width="1.4" class="ns"/>
+            <rect id="sealH" x="418" y="744" width="14" height="36" rx="2" fill="#0B192C" stroke="#F1F5F9" stroke-width="1.6" class="ns"/>
+            <rect x="421" y="748" width="3" height="28" fill="#38BDF8" fill-opacity=".85"/>
+            <rect x="426" y="748" width="3" height="28" fill="#94A3B8"/>
+            <circle cx="420.5" cy="746.5" r="1" fill="#F1F5F9"/><circle cx="429.5" cy="746.5" r="1" fill="#F1F5F9"/>
+            <circle cx="420.5" cy="777.5" r="1" fill="#F1F5F9"/><circle cx="429.5" cy="777.5" r="1" fill="#F1F5F9"/>
+            <path id="frac" d="M427.5 749L428.8 753L426.6 757L428.9 761L426.8 765.5L428.6 770L427.2 775" fill="none" stroke="#EF4444" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" filter="url(#glowR)" stroke-dasharray="40" stroke-dashoffset="40"/>
+            <rect x="452" y="788" width="36" height="6" fill="#0B192C" stroke="#F1F5F9" stroke-width="1" class="ns"/>
+            <circle cx="470" cy="762" r="34" fill="#0B192C" stroke="#F1F5F9" stroke-width="2" class="ns"/>
+            <circle cx="470" cy="762" r="29" fill="none" stroke="#F1F5F9" stroke-opacity=".25" class="ns"/>
+            <rect x="461" y="716" width="18" height="14" fill="#0B192C" stroke="#F1F5F9" stroke-width="1.5" class="ns"/>
+            <rect x="502" y="753" width="10" height="18" fill="#0B192C" stroke="#F1F5F9" stroke-width="1.5" class="ns"/>
+            <g id="imp" stroke="#38BDF8" stroke-width="2.4" fill="none" stroke-linecap="round">
+              <path class="ns" d="M470 756Q481 748 494 751"/>
+              <path class="ns" d="M470 756Q481 748 494 751" transform="rotate(60 470 762)"/>
+              <path class="ns" d="M470 756Q481 748 494 751" transform="rotate(120 470 762)"/>
+              <path class="ns" d="M470 756Q481 748 494 751" transform="rotate(180 470 762)"/>
+              <path class="ns" d="M470 756Q481 748 494 751" transform="rotate(240 470 762)"/>
+              <path class="ns" d="M470 756Q481 748 494 751" transform="rotate(300 470 762)"/>
+              <circle cx="470" cy="762" r="5" fill="#0B192C" class="ns"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+
+      <canvas id="fx" aria-hidden="true"></canvas>
+
+      <svg id="hud" viewBox="0 0 1920 1080" role="img" aria-label="Animated reconstruction of the Tank 80-8 circulation pump release and fire">
+        <defs>
+          <radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+          <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07111E" stop-opacity="0"/><stop offset=".5" stop-color="#07111E" stop-opacity=".82"/><stop offset="1" stop-color="#07111E" stop-opacity=".97"/></linearGradient>
+        </defs>
+        <rect width="1920" height="1080" fill="url(#vig)"/>
+        <rect id="flash" width="1920" height="1080" fill="#FFF3D6" opacity="0"/>
+        <g id="callouts"></g>
+        <path d="M24 64V24H64M1856 24H1896V64M24 1016V1056H64M1896 1016V1056H1856" fill="none" stroke="#38BDF8" stroke-opacity=".45" stroke-width="2"/>
+
+        <g id="sLabel" opacity="0">
+          <text class="m" x="64" y="74" font-size="15" fill="#38BDF8" letter-spacing="3">FRACTURED BLUEPRINT // ITC DEER PARK · TANK 80-8</text>
+          <text id="sTitle" class="d" x="64" y="132" font-size="58" font-weight="600" fill="#F1F5F9" letter-spacing="1">01 — NORMAL OPERATION</text>
+          <text id="sSub" class="m" x="64" y="164" font-size="15" fill="#94A3B8" letter-spacing="2">TANK 80-8 CIRCULATION LOOP · NAPHTHA SERVICE</text>
+        </g>
+
+        <g id="hudP" transform="translate(1452 60)" opacity="0">
+          <rect width="408" height="500" fill="#07111E" fill-opacity=".86" stroke="#38BDF8" stroke-opacity=".35"/>
+          <text class="m" x="18" y="32" font-size="14" fill="#94A3B8" letter-spacing="2.5">TELEMETRY · TK 80-8</text>
+          <rect x="280" y="14" width="112" height="25" fill="none" stroke="#F59E0B" stroke-opacity=".65"/>
+          <text class="m" x="336" y="31" text-anchor="middle" font-size="11" fill="#F59E0B" letter-spacing="1.5">ILLUSTRATIVE</text>
+          <line x1="0" y1="50" x2="408" y2="50" stroke="#38BDF8" stroke-opacity=".25"/>
+          <g class="m" font-size="13" fill="#94A3B8" letter-spacing="2">
+            <text class="m" x="18" y="88">STATUS</text>
+            <text class="m" x="18" y="132">PUMP DISCH PRESS</text>
+            <text class="m" x="18" y="176">PRODUCT TEMP</text>
+            <text class="m" x="18" y="220">TANK LEVEL</text>
+            <text class="m" x="18" y="404">GAS SENSORS</text>
+            <text class="m" x="18" y="444">VIBRATION MONITORS</text>
+          </g>
+          <circle id="dot" cx="222" cy="82" r="6" fill="#38BDF8"/>
+          <g class="m" font-size="22" font-weight="600" fill="#F1F5F9" text-anchor="end">
+            <text class="m" id="vStatus" x="390" y="90">NORMAL</text>
+            <text class="m" id="vPress" x="390" y="134">58.2 PSIG</text>
+            <text class="m" id="vTemp" x="390" y="178">74.1 °F</text>
+            <text class="m" id="vLevel" x="390" y="222">82.0 %</text>
+          </g>
+          <rect x="18" y="234" width="372" height="6" fill="#38BDF8" fill-opacity=".15"/>
+          <rect id="lvlBar" x="18" y="234" width="305" height="6" fill="#38BDF8"/>
+          <rect x="18" y="262" width="372" height="96" fill="none" stroke="#38BDF8" stroke-opacity=".2"/>
+          <path d="M18 286H390M18 310H390M18 334H390" stroke="#38BDF8" stroke-opacity=".08"/>
+          <text class="m" x="28" y="280" font-size="11" fill="#94A3B8" letter-spacing="1.5">DISCH PRESSURE · LAST 10 S</text>
+          <path id="spark" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="0" y1="374" x2="408" y2="374" stroke="#38BDF8" stroke-opacity=".25"/>
+          <g class="m" font-size="18" font-weight="600" text-anchor="end">
+            <text class="m" id="vGas" x="390" y="405" fill="#F59E0B">NONE</text>
+            <text class="m" id="vVib" x="390" y="445" fill="#F59E0B">NONE</text>
+          </g>
+          <line x1="0" y1="464" x2="408" y2="464" stroke="#38BDF8" stroke-opacity=".25"/>
+          <text class="m" id="vClock" x="18" y="489" font-size="15" fill="#F1F5F9" letter-spacing="2">T+ 00:00.0</text>
+          <text class="m" x="390" y="489" text-anchor="end" font-size="11" fill="#94A3B8" letter-spacing="1.5">SIMULATED TIMELINE</text>
+        </g>
+
+        <g id="ban1" opacity="0">
+          <rect x="560" y="904" width="800" height="58" fill="#450A0A" fill-opacity=".85" stroke="#EF4444" stroke-width="2"/>
+          <path d="M600 949L615 921L630 949Z" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M615 931V940M615 944V945" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+          <text class="m" x="985" y="942" text-anchor="middle" font-size="25" font-weight="600" fill="#FECACA" letter-spacing="3">WARNING: SEAL FAILURE DETECTED</text>
+        </g>
+        <g id="ban2" opacity="0">
+          <rect x="660" y="972" width="600" height="44" fill="#451A03" fill-opacity=".85" stroke="#F59E0B" stroke-width="1.5"/>
+          <text class="m" x="960" y="1001" text-anchor="middle" font-size="19" font-weight="600" fill="#FCD34D" letter-spacing="4">FLAMMABLE NAPHTHA LEAK</text>
+        </g>
+
+        <text id="sheet" class="m" x="1896" y="1046" text-anchor="end" font-size="12" fill="#94A3B8" fill-opacity=".8" letter-spacing="2">FB-DWG-0808 · SHEET 1 OF 3 · NOT TO SCALE</text>
+
+        <g id="card" opacity="0">
+          <rect width="1920" height="1080" fill="#07111E" fill-opacity=".35"/>
+          <rect y="540" width="1920" height="540" fill="url(#cardBg)"/>
+          <g id="cardIn">
+            <text class="m" x="960" y="790" text-anchor="middle" font-size="16" fill="#EF4444" letter-spacing="6">CASE FILE · TANK 80-8 FIRE</text>
+            <text class="d" x="960" y="874" text-anchor="middle" font-size="94" font-weight="600" fill="#F1F5F9" letter-spacing="2">ITC DEER PARK — MARCH 17, 2019</text>
+            <line x1="880" y1="906" x2="1040" y2="906" stroke="#EF4444" stroke-width="3"/>
+            <text class="m" x="966" y="954" text-anchor="middle" font-size="28" font-weight="500" fill="#38BDF8" letter-spacing="12">FRACTURED BLUEPRINT</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="controls chrome" role="toolbar" aria-label="Playback">
+    <button id="play" type="button" aria-label="Pause"></button>
+    <button id="restart" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8a5 5 0 1 0 1.6-3.7"/><path d="M3 2.5V5.5H6"/></svg>Restart</button>
+    <div class="grp">
+      <button type="button" data-scene="0" data-at="0">1 · Normal</button>
+      <button type="button" data-scene="1" data-at="10">2 · Seal failure</button>
+      <button type="button" data-scene="2" data-at="20">3 · Ignition</button>
+    </div>
+    <div class="scrub"><input id="scrub" type="range" min="0" max="30" step="0.01" value="0" aria-label="Timeline position"><span class="time" id="time">00.0 / 30.0 s</span></div>
+    <button id="clean" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/><path d="M2 14L14 2"/></svg>Hide UI</button>
+    <button id="fs" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>Fullscreen</button>
+  </div>
+  <p class="note chrome">Hide UI shows only the 16:9 frame for screen recording. Press <kbd>H</kbd>, <kbd>Esc</kbd> or double-click the frame to get the controls back. <kbd>Space</kbd> plays or pauses, <kbd>1</kbd>–<kbd>3</kbd> jump to a scene, <kbd>R</kbd> restarts. Telemetry values and the ignition location are illustrative, not measured data.</p>
+</div>
+
+<script>
+(()=>{
+const T=30, TI=21.6, IGX=980, IGY=795;
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x;
+const lerp=(a,b,u)=>a+(b-a)*u;
+const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+const hash=(i,s)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x);};
+const win=(t,a,b,f)=>clamp((t-a)/f)*clamp((b-t)/f);
+const setText=(el,s)=>{if(el.textContent!==s)el.textContent=s;};
+
+const stage=$('stage'), cv=$('fx'), ctx=cv.getContext('2d'), camG=$('cam');
+let K=1;
+function resize(){const r=stage.getBoundingClientRect();const d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));K=cv.width/1920;}
+new ResizeObserver(resize).observe(stage);resize();
+
+/* soft particle sprites, rendered once */
+function sprite(stops){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);stops.forEach(([o,col])=>gr.addColorStop(o,col));g.fillStyle=gr;g.fillRect(0,0,128,128);return c;}
+const SP={
+  cyan:sprite([[0,'rgba(186,230,253,1)'],[.25,'rgba(56,189,248,.8)'],[1,'rgba(56,189,248,0)']]),
+  vapor:sprite([[0,'rgba(253,224,150,.9)'],[.5,'rgba(245,190,90,.45)'],[1,'rgba(245,158,11,0)']]),
+  smoke:sprite([[0,'rgba(74,80,92,.9)'],[.55,'rgba(52,58,70,.5)'],[1,'rgba(40,46,58,0)']]),
+  core:sprite([[0,'rgba(255,251,235,1)'],[.3,'rgba(254,215,140,.9)'],[1,'rgba(251,146,60,0)']]),
+  mid:sprite([[0,'rgba(253,186,116,1)'],[.4,'rgba(249,115,22,.75)'],[1,'rgba(239,68,68,0)']]),
+  outer:sprite([[0,'rgba(239,68,68,.85)'],[.5,'rgba(185,28,28,.4)'],[1,'rgba(127,29,29,0)']]),
+  glow:sprite([[0,'rgba(251,146,60,.9)'],[.4,'rgba(239,68,68,.35)'],[1,'rgba(239,68,68,0)']]),
+  amber:sprite([[0,'rgba(245,158,11,.8)'],[1,'rgba(245,158,11,0)']])
+};
+function spr(img,x,y,r,a){if(a<=.004||r<=0)return;ctx.globalAlpha=a>1?1:a;ctx.drawImage(img,x-r,y-r,r*2,r*2);}
+
+/* camera keyframes: [time, centerX, centerY, scale] in world units */
+const KEYS=[[0,760,560,1.15],[10,784,556,1.15],[12.4,445,762,4.2],[20,447,756,4.4],[23,850,470,.55],[30,880,462,.53]];
+function camera(t){let k=0;while(k<KEYS.length-2&&t>KEYS[k+1][0])k++;const a=KEYS[k],b=KEYS[k+1];let u=clamp((t-a[0])/(b[0]-a[0]));if(k===1||k===3)u=ease(u);
+  const c={cx:lerp(a[1],b[1],u),cy:lerp(a[2],b[2],u),s:Math.exp(lerp(Math.log(a[3]),Math.log(b[3]),u)),shx:0,shy:0};
+  if(t>TI&&t<TI+1.2){const m=7*Math.pow(1-(t-TI)/1.2,2);c.shx=Math.sin(t*93)*m;c.shy=Math.cos(t*71)*m;}
+  return c;}
+const w2s=(c,x,y)=>[(x-c.cx)*c.s+960+c.shx,(y-c.cy)*c.s+540+c.shy];
+
+/* circulation loop path: tank → suction → pump → discharge → tank */
+const FP=[[780,770],[700,762],[508,762],[470,762],[470,716],[470,610],[700,610],[800,610],[940,566],[1046,650],[1004,742],[866,770],[780,770]];
+const FL=[0];for(let i=1;i<FP.length;i++)FL.push(FL[i-1]+Math.hypot(FP[i][0]-FP[i-1][0],FP[i][1]-FP[i-1][1]));
+const LEN=FL[FL.length-1];
+function along(d){let i=1;while(i<FL.length-1&&FL[i]<d)i++;const u=(d-FL[i-1])/(FL[i]-FL[i-1]||1);return [lerp(FP[i-1][0],FP[i][0],u),lerp(FP[i-1][1],FP[i][1],u)];}
+function flowD(t){if(t<13)return 150*t;if(t<22)return 1950+95*(t-13);return 2805+95*(1-Math.exp(-(t-22)*.9))/.9;}
+
+/* illustrative telemetry */
+const press=t=>{const n=.5*Math.sin(1.3*t)+.25*Math.sin(4.1*t);if(t<13)return 58.2+n;const p=24+34.2*Math.exp(-(Math.min(t,TI)-13)*.6)+n*1.4;return t<TI?p:p*Math.exp(-(t-TI)*.9);};
+const temp=t=>t<22?74.1+.15*Math.sin(.7*t):74.1+Math.pow(t-22,1.6)*14;
+const level=t=>82-Math.max(0,t-13)*.12;
+const impAngle=t=>t<22?792*t:792*22+792*(1-Math.exp(-(t-22)*.8))/.8;
+
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,u)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],u))).join(',')})`;};
+const heatCol=u=>u<.5?mix('#F1F5F9','#F59E0B',u*2):mix('#F59E0B','#EF4444',(u-.5)*2);
+
+/* vapor puff j spawned at s, state at time t */
+function vap(j,s,t){const a=t-s;if(a<0)return null;const vx=(hash(j,3)*2-1)*(22+hash(j,4)*72);const x=436+(hash(j,6)-.5)*30+vx*a/(1+a*.09);const r=Math.min(90,7+24*Math.sqrt(a))*(.7+hash(j,5)*.6);const y=lerp(756,800-r*.42,clamp(a/1.4))-Math.min(16,a*1.2);return {x,y,r,a:.12*clamp(a/.7)};}
+
+function drawFX(t,c){
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,cv.width,cv.height);
+  const S=c.s*K;ctx.setTransform(S,0,0,S,K*(960+c.shx-c.cx*c.s),K*(540+c.shy-c.cy*c.s));
+  const px=1/c.s;
+  const fr=ease(clamp((t-21.75)/2.4));
+
+  /* 1. naphtha circulation */
+  ctx.globalCompositeOperation='lighter';
+  const D=flowD(t),N=84,fade=1-.6*clamp((t-22)/2);
+  for(let i=0;i<N;i++){const [x,y]=along((D+i*LEN/N)%LEN);const a=(x>703?.3:.9)*fade;spr(SP.cyan,x,y,11*px,a*.55);spr(SP.cyan,x,y,3.2*px,a);}
+
+  /* 2. vapor cloud, ignites as a flash front from the ignition point */
+  ctx.globalCompositeOperation='source-over';
+  const burning=[];
+  if(t>13.4){const jm=Math.floor((Math.min(t,TI)-13.4)/.05);
+    for(let j=0;j<=jm;j++){const s=13.4+j*.05;const p=vap(j,s,t);if(!p)continue;
+      if(t>TI){const q=vap(j,s,TI);if(q){const tb=TI+Math.hypot(q.x-IGX,q.y-IGY)/700;if(t>=tb){const u=(t-tb)/.7;if(u<1)burning.push([q.x,q.y-u*30,q.r*(1.2+u*.6),1-u]);continue;}}}
+      spr(SP.vapor,p.x,p.y,p.r,p.a);}}
+
+  /* 3. smoke column */
+  if(t>22.2){const rate=.024,life=8.5;const i0=Math.max(0,Math.ceil((t-life-22.2)/rate)),i1=Math.floor((t-22.2)/rate);
+    for(let i=i0;i<=i1;i++){const s=22.2+i*rate,a=t-s;if(a<0||a>life)continue;const ramp=ease(clamp((s-22.2)/2));if(hash(i,20)>ramp*.85+.15)continue;
+      const low=hash(i,26)<.28;const x0=low?300+hash(i,21)*1000:720+hash(i,21)*360;const y0=low?740:200-hash(i,23)*50;
+      const x=x0+(22+hash(i,22)*30)*a+Math.sin(a*.8+i)*18;const y=y0-(60+hash(i,24)*70)*a;const r=50+a*(26+hash(i,25)*22);
+      spr(SP.smoke,x,y,r,clamp(a/.9)*(1-a/life)*.6);}}
+
+  /* 4. pressurized spray from the seal */
+  if(t>13){const rate=.008,life=1.05;const i0=Math.max(0,Math.ceil((t-life-13)/rate)),i1=Math.floor((t-13)/rate);
+    ctx.globalCompositeOperation=t>TI?'lighter':'source-over';ctx.lineCap='round';ctx.strokeStyle='#FCD34D';ctx.lineWidth=2*px;
+    for(let i=i0;i<=i1;i++){const s=13+i*rate,a=t-s;if(a<0||a>life)continue;const ramp=clamp((s-13)/1.4);if(hash(i,7)>ramp*.9+.1)continue;
+      const low=hash(i,11)<.3;const ang=low?(Math.PI/2+(hash(i,8)-.5)*2.6):(-Math.PI/2+(hash(i,8)-.5)*2.4);const sp=(50+hash(i,9)*130)*(.55+.45*ramp);
+      const vx=Math.cos(ang)*sp,vy=Math.sin(ang)*sp*(low?.5:1);const ox=427+(hash(i,10)-.5)*5,oy=low?780:744;
+      const x=ox+vx*a,y=oy+vy*a+130*a*a;if(y>800)continue;const al=1-a/life;
+      if(t>TI)spr(SP.mid,x,y,(5+a*10)*1.4,al*.8);
+      else{ctx.globalAlpha=al*.85;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-vx*.035,y-(vy+260*a)*.035);ctx.stroke();}}}
+
+  /* 5. fire */
+  ctx.globalCompositeOperation='lighter';
+  if(fr>0){spr(SP.glow,900,700,1200,.35*fr);spr(SP.glow,900,520,700,.35*fr);}
+  const heatT=clamp((t-23)/5);
+  if(heatT>0){spr(SP.amber,1575,560,260,.3*heatT);spr(SP.amber,-290,560,240,.18*heatT);}
+  for(const b of burning)spr(SP.core,b[0],b[1],b[2],b[3]*.7);
+  if(t>21.75){const rate=.003;const i0=Math.max(0,Math.ceil((t-1.8-21.75)/rate)),i1=Math.floor((t-21.75)/rate);
+    for(let i=i0;i<=i1;i++){const s=21.75+i*rate,a=t-s;const life=.9+hash(i,30)*.9;if(a<0||a>life)continue;
+      const g=ease(clamp((s-21.75)/2.2));const z=hash(i,31);let x,y0,sz,vy;
+      if(z<.42){if(hash(i,32)>g)continue;x=696+hash(i,33)*408;y0=240+hash(i,34)*560;sz=34+hash(i,35)*50;vy=170+hash(i,36)*200;}
+      else if(z<.68){if(hash(i,32)>g)continue;x=700+hash(i,33)*400;y0=196+hash(i,34)*40;sz=46+hash(i,35)*60;vy=220+hash(i,36)*220;}
+      else{if(hash(i,32)>clamp((s-21.75)/.8))continue;x=290+hash(i,33)*1040;y0=798;sz=26+hash(i,35)*40;vy=120+hash(i,36)*160;}
+      const u=a/life;const r=sz*1.5*(1-.35*u);const al=(u<.12?u/.12:1-(u-.12)/.88)*.4;
+      spr(u<.3?SP.core:u<.62?SP.mid:SP.outer,x+Math.sin(a*5+i)*14*u+18*a,y0-vy*a,r,al);}}
+
+  /* 6. ignition spark */
+  if(t>21.3&&t<21.95){const f=hash(Math.floor(t*50),40);spr(SP.core,IGX,IGY-6,(10+f*18)*(t<TI?1:1.8),.95);
+    ctx.strokeStyle='#FFF7E0';ctx.lineWidth=1.6*px;
+    for(let k=0;k<6;k++){const an=hash(Math.floor(t*50)+k,41)*Math.PI*2,l=(10+hash(k,42)*22);ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(IGX,IGY-6);ctx.lineTo(IGX+Math.cos(an)*l,IGY-6+Math.sin(an)*l);ctx.stroke();}}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+}
+
+/* world SVG refs */
+const imp=$('imp'),pumpG=$('pumpG'),frac=$('frac'),sealH=$('sealH'),liq=$('liq8'),liqTop=$('liqTop'),pool=$('pool'),heat=$('heat'),heatArcs=[...heat.querySelectorAll('path')],nbS=[$('nb0'),$('nb1'),$('nb2')];
+function renderWorld(t,c){
+  camG.setAttribute('transform',`translate(${960+c.shx} ${540+c.shy}) scale(${c.s}) translate(${-c.cx} ${-c.cy})`);
+  camG.setAttribute('opacity',.25+.75*clamp(t/.8));
+  imp.setAttribute('transform',`rotate(${impAngle(t)%360} 470 762)`);
+  const amp=clamp((t-13.8)/2)*1.1*(1-.6*clamp((t-24)/3));
+  pumpG.setAttribute('transform',`translate(${(amp*Math.sin(t*88)).toFixed(2)} ${(amp*.6*Math.cos(t*67)).toFixed(2)})`);
+  frac.setAttribute('stroke-dashoffset',40*(1-clamp((t-13)/.9)));
+  sealH.setAttribute('stroke',t<12.4?'#F1F5F9':t<13?mix('#F1F5F9','#F59E0B',(t-12.4)/.6):mix('#F59E0B','#EF4444',clamp((t-13)/.4)));
+  const ly=800-570*level(t)/100;liq.setAttribute('y',ly);liq.setAttribute('height',800-ly);liqTop.setAttribute('y1',ly);liqTop.setAttribute('y2',ly);
+  const rx=clamp((t-13.6)/7)*260;pool.setAttribute('rx',rx);pool.setAttribute('ry',rx*.07);pool.setAttribute('cx',455+rx*.25);
+  const h=clamp((t-23)/1.5);heat.setAttribute('opacity',h);
+  if(h>0)heatArcs.forEach((p,k)=>{const ph=(((t*.9-(k%3)*.33)%1)+1)%1;p.setAttribute('stroke-opacity',.25+.75*(1-ph));p.setAttribute('stroke-dashoffset',-t*40);});
+  const hT=clamp((t-23)/5);[.7,1,.45].forEach((f,i)=>nbS[i].setAttribute('stroke',heatCol(hT*f)));
+}
+
+/* callouts: world anchor → screen label */
+const CO=[
+  {ax:712,ay:300,lx:770,ly:262,t0:1.2,t1:9.6,c:'#F1F5F9',a:'TANK 80-8',b:'48 FT SHELL · NAPHTHA'},
+  {ax:470,ay:728,lx:500,ly:600,t0:1.8,t1:9.6,c:'#F1F5F9',a:'CIRCULATION PUMP',b:'CENTRIFUGAL · RUNNING'},
+  {ax:600,ay:762,lx:840,ly:905,t0:2.4,t1:9.6,c:'#38BDF8',a:'CIRCULATION LOOP',b:'TANK → PUMP → TANK'},
+  {ax:280,ay:775,lx:360,ly:905,t0:3.0,t1:9.6,c:'#F1F5F9',a:'CONTAINMENT DIKE',b:'SECONDARY CONTAINMENT'},
+  {ax:425,ay:744,lx:720,ly:330,t0:12.6,t1:19.6,c:'#F1F5F9',a:'MECHANICAL SEAL',b:'ROTATING + STATIONARY FACE'},
+  {ax:428,ay:768,lx:700,ly:820,t0:13.6,t1:19.6,c:'#EF4444',a:'STRESS FRACTURE',b:'SEAL FACE CRACK'},
+  {ax:427,ay:722,lx:1060,ly:250,t0:14.6,t1:19.6,c:'#F59E0B',a:'NAPHTHA RELEASE',b:'PRESSURIZED LIQUID → VAPOR'},
+  {ax:492,ay:790,lx:1280,ly:820,t0:15.4,t1:19.6,c:'#F59E0B',a:'PUMP VIBRATION',b:'NO MONITOR INSTALLED'},
+  {ax:IGX,ay:IGY,lx:820,ly:880,t0:21.7,t1:25.3,c:'#FCD34D',a:'IGNITION',b:'LOCATION ILLUSTRATIVE'},
+  {ax:900,ay:230,lx:800,ly:300,t0:23.2,t1:25.3,c:'#EF4444',a:'TANK 80-8',b:'FULLY INVOLVED'},
+  {ax:1600,ay:700,lx:1480,ly:860,t0:23.8,t1:25.3,c:'#F59E0B',a:'ADJACENT TANKS',b:'RADIANT HEAT EXPOSURE'}
+];
+const NS='http://www.w3.org/2000/svg';
+const mk=(tag,at,parent)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);parent.appendChild(e);return e;};
+CO.forEach(c=>{const g=mk('g',{display:'none'},$('callouts'));c.g=g;
+  c.bg=mk('rect',{fill:'#07111E','fill-opacity':.8},g);
+  c.ln=mk('path',{fill:'none',stroke:c.c,'stroke-width':1.6,pathLength:1,'stroke-dasharray':1},g);
+  c.dot=mk('circle',{r:4.5,fill:'#07111E',stroke:c.c,'stroke-width':2},g);
+  c.ta=mk('text',{class:'m','font-size':17,'font-weight':600,fill:c.c,'letter-spacing':2},g);c.ta.textContent=c.a;
+  c.tb=mk('text',{class:'m','font-size':13,fill:'#94A3B8','letter-spacing':1.5},g);c.tb.textContent=c.b;});
+function renderCallouts(t,cam){
+  for(const c of CO){const o=win(t,c.t0,c.t1,.45);if(o<=0){c.g.setAttribute('display','none');continue;}
+    c.g.removeAttribute('display');c.g.setAttribute('opacity',o);
+    const [x,y]=w2s(cam,c.ax,c.ay);const r=c.lx>x;const ex=c.lx+(r?26:-26);
+    c.ln.setAttribute('d',`M${x.toFixed(1)} ${y.toFixed(1)}L${c.lx} ${c.ly}L${ex} ${c.ly}`);
+    c.ln.setAttribute('stroke-dashoffset',1-clamp((t-c.t0)/.6));
+    c.dot.setAttribute('cx',x);c.dot.setAttribute('cy',y);
+    const tx=ex+(r?10:-10),anc=r?'start':'end';
+    c.ta.setAttribute('x',tx);c.ta.setAttribute('y',c.ly-3);c.ta.setAttribute('text-anchor',anc);
+    c.tb.setAttribute('x',tx);c.tb.setAttribute('y',c.ly+17);c.tb.setAttribute('text-anchor',anc);
+    const b1=c.ta.getBBox(),b2=c.tb.getBBox();const x0=Math.min(b1.x,b2.x)-8,x1=Math.max(b1.x+b1.width,b2.x+b2.width)+8;
+    c.bg.setAttribute('x',x0);c.bg.setAttribute('y',b1.y-6);c.bg.setAttribute('width',x1-x0);c.bg.setAttribute('height',b2.y+b2.height+6-(b1.y-6));}
+}
+
+/* HUD */
+const SC=[{a:0,b:10,t:'01 — NORMAL OPERATION',s:'TANK 80-8 CIRCULATION LOOP · NAPHTHA SERVICE'},
+          {a:10,b:20,t:'02 — MECHANICAL SEAL FAILURE',s:'CIRCULATION PUMP · SEAL ASSEMBLY DETAIL'},
+          {a:20,b:25.4,t:'03 — IGNITION & ESCALATION',s:'TANK FARM ROW · FIRE SPREAD'}];
+const H={sLabel:$('sLabel'),sTitle:$('sTitle'),sSub:$('sSub'),hudP:$('hudP'),dot:$('dot'),st:$('vStatus'),pr:$('vPress'),tp:$('vTemp'),lv:$('vLevel'),bar:$('lvlBar'),spark:$('spark'),gas:$('vGas'),vib:$('vVib'),clock:$('vClock'),b1:$('ban1'),b2:$('ban2'),flash:$('flash'),card:$('card'),cardIn:$('cardIn'),sheet:$('sheet')};
+function renderHUD(t){
+  const si=t<10?0:t<20?1:2,sc=SC[si];
+  setText(H.sTitle,sc.t);setText(H.sSub,sc.s);H.sLabel.setAttribute('opacity',win(t,sc.a,sc.b,.5));
+  setText(H.sheet,`FB-DWG-0808 · SHEET ${si+1} OF 3 · NOT TO SCALE`);H.sheet.setAttribute('opacity',1-clamp((t-25.4)/.6));
+  H.hudP.setAttribute('opacity',win(t,.3,25.4,.5));
+  const blink=((t*2.5)%1)<.62;
+  let stT,stC;if(t<13){stT='NORMAL';stC='#38BDF8';}else if(t<TI){stT='SEAL FAILURE';stC='#EF4444';}else{stT='FIRE';stC='#EF4444';}
+  setText(H.st,stT);H.st.setAttribute('fill',stC);H.dot.setAttribute('fill',stC);H.dot.setAttribute('opacity',t>=13&&t<TI&&!blink?.25:1);
+  const p=press(t);setText(H.pr,`${p.toFixed(1)} PSIG`);H.pr.setAttribute('fill',t<13?'#F1F5F9':t<TI?'#F59E0B':'#EF4444');
+  if(t>24.5){setText(H.tp,'SIGNAL LOST');H.tp.setAttribute('fill','#EF4444');}else{setText(H.tp,`${temp(t).toFixed(1)} °F`);H.tp.setAttribute('fill',t<22?'#F1F5F9':'#EF4444');}
+  const L=level(t);setText(H.lv,`${L.toFixed(1)} %`);H.bar.setAttribute('width',372*L/100);
+  let d='';for(let k=0;k<50;k++){const tau=Math.max(0,t-10+k*10/49);const v=press(tau);d+=(k?'L':'M')+(18+k*372/49).toFixed(1)+' '+(354-clamp(v/70)*86).toFixed(1);}
+  H.spark.setAttribute('d',d);H.spark.setAttribute('stroke',t<13?'#38BDF8':t<TI?'#F59E0B':'#EF4444');
+  const alarmGas=t>=13.5&&t<TI,alarmVib=t>=14&&t<TI;
+  setText(H.gas,alarmGas?'NONE · NO ALARM':'NONE');H.gas.setAttribute('fill',alarmGas?'#EF4444':'#F59E0B');H.gas.setAttribute('opacity',alarmGas&&!blink?.45:1);
+  setText(H.vib,alarmVib?'NONE · NO ALARM':'NONE');H.vib.setAttribute('fill',alarmVib?'#EF4444':'#F59E0B');H.vib.setAttribute('opacity',alarmVib&&!blink?.45:1);
+  const mm=Math.floor(t/60),ss=(t%60).toFixed(1).padStart(4,'0');setText(H.clock,`T+ ${String(mm).padStart(2,'0')}:${ss}`);
+  H.b1.setAttribute('opacity',win(t,13.4,20.2,.3)*(blink?1:.4));
+  H.b2.setAttribute('opacity',win(t,14.6,20.2,.3));
+  H.flash.setAttribute('opacity',t>TI&&t<TI+.8?.35*Math.pow(1-(t-TI)/.8,2):0);
+  const co=ease(clamp((t-25.6)/.9));H.card.setAttribute('opacity',co);H.cardIn.setAttribute('transform',`translate(0 ${((1-co)*24).toFixed(1)})`);
+}
+
+function render(t){const c=camera(t);renderWorld(t,c);drawFX(t,c);renderHUD(t);renderCallouts(t,c);syncControls();}
+
+/* controls */
+let t=0,playing=true,last=performance.now();
+const btnPlay=$('play'),scrub=$('scrub'),timeEl=$('time'),sceneBtns=[...document.querySelectorAll('[data-scene]')];
+const ICON_PAUSE='<svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>';
+const ICON_PLAY='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2l10 6-10 6z"/></svg>';
+function setPlaying(p){playing=p;btnPlay.innerHTML=(p?ICON_PAUSE:ICON_PLAY)+(p?'Pause':'Play');btnPlay.setAttribute('aria-label',p?'Pause':'Play');}
+function syncControls(){if(document.activeElement!==scrub)scrub.value=t;setText(timeEl,`${t.toFixed(1).padStart(4,'0')} / 30.0 s`);const si=t<10?0:t<20?1:2;sceneBtns.forEach((b,i)=>b.classList.toggle('on',i===si));}
+btnPlay.addEventListener('click',()=>{if(!playing&&t>=T)t=0;setPlaying(!playing);});
+$('restart').addEventListener('click',()=>{t=0;setPlaying(true);});
+sceneBtns.forEach(b=>b.addEventListener('click',()=>{t=+b.dataset.at;setPlaying(true);}));
+scrub.addEventListener('input',()=>{t=+scrub.value;});
+const isClean=()=>document.body.classList.contains('clean');
+function setClean(on){document.body.classList.toggle('clean',on);$('clean').setAttribute('aria-pressed',String(on));requestAnimationFrame(resize);}
+$('clean').addEventListener('click',()=>setClean(true));
+$('fs').addEventListener('click',()=>{setClean(true);const el=$('stageWrap');if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setClean(false);requestAnimationFrame(resize);});
+stage.addEventListener('dblclick',()=>{if(isClean()){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});setClean(false);}});
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key===' '&&e.target.closest&&e.target.closest('button'))return;
+  switch(e.key){
+    case ' ':e.preventDefault();btnPlay.click();break;
+    case 'h':case 'H':setClean(!isClean());break;
+    case 'Escape':setClean(false);break;
+    case '1':case '2':case '3':sceneBtns[+e.key-1].click();break;
+    case 'r':case 'R':$('restart').click();break;
+  }});
+
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){t=6;setPlaying(false);}else setPlaying(true);
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(playing){t+=dt;if(t>=T){t=T;setPlaying(false);}}render(t);requestAnimationFrame(loop);}
+render(t);requestAnimationFrame(loop);
+})();
+</script>
