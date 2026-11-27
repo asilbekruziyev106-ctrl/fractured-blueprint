@@ -21,8 +21,13 @@ Bu papkaning manzili `media_path.txt` faylida bitta qator bo'lib yoziladi. Bu fa
 Misol:
 
 ```
-G:\My Drive\Fractured Blueprint\01.ITC Deer Park Tank Fire (2019)
+F:\GoogleDrive\Fractured Blueprint\01.ITC Deer Park Tank Fire (2019)
 ```
+
+## Google Drive sozlamasi
+
+Drive for desktop: **⚙ → Настройки → Google Диск → "Синхронизировать файлы"**, papka **`F:\GoogleDrive`**.
+C: ga qo'ymang (joy kam). "Компьютер" bo'limida hech qanday papka tanlamang: u faqat bir tomonga yuklaydi.
 
 ## Yangi kompyuterda birinchi marta
 
